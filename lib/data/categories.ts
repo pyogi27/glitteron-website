@@ -122,7 +122,7 @@ export const categories: LightCategory[] = [
           'Yes — free shipping anywhere in India on orders over ₹5,000; below that, the courier charge is shown before you pay. Delivery is 5 to 7 days from dispatch by registered courier, tracked by email.',
       },
     ],
-    guides: ['what-size-chandelier', 'how-high-to-hang-a-dining-light'],
+    guides: ['what-size-chandelier', 'how-high-to-hang-a-dining-light', 'acrylic-vs-glass-chandeliers'],
     rooms: ['living-room', 'dining-room'],
     priceBands: [
       {
