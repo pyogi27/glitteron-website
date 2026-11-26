@@ -102,6 +102,8 @@ const CLERK_APPEARANCE = {
 const META_PIXEL_ID = '1420575049850151'
 // Google Tag Manager container; the Google Ads tags are configured inside it.
 const GTM_ID = 'GTM-WKNDCJHL'
+// Microsoft Clarity project (session recordings + heatmaps).
+const CLARITY_ID = 'zim2ob6ccv'
 const IS_TRACKING_ON = process.env.NODE_ENV === 'production'
 
 // Next already emits a high-priority preload for the hero <video poster>, so no
@@ -136,6 +138,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <img height="1" width="1" style={{ display: 'none' }} alt=""
                 src={`https://www.facebook.com/tr?id=${META_PIXEL_ID}&ev=PageView&noscript=1`} />
             </noscript>
+            {/* Clarity's own install snippet; it tracks client-side route changes itself. */}
+            <Script id="ms-clarity" strategy="afterInteractive">
+              {`(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","${CLARITY_ID}");`}
+            </Script>
           </>
         )}
       </body>

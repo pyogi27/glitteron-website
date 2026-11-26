@@ -19,6 +19,7 @@ const SECTIONS: SectionSpec[] = [
   { id: 'information-we-collect', title: 'Information we collect' },
   { id: 'how-we-use', title: 'How we use the information' },
   { id: 'online-advertising', title: 'Online advertising' },
+  { id: 'analytics', title: 'Website analytics and session recording' },
   { id: 'information-we-share', title: 'Information we share' },
   { id: 'contact', title: 'Contact us' },
 ]
@@ -144,6 +145,30 @@ export default function PrivacyPage() {
           and ad targeting take place both on our websites and on third-party websites that
           participate in the ad networks. This process also helps us track the effectiveness of our
           marketing efforts.
+        </p>
+      </Section>
+
+      {/* Disclosure Microsoft requires of Clarity users:
+          learn.microsoft.com/en-us/clarity/setup-and-installation/privacy-disclosure */}
+      <Section id="analytics" title="Website analytics and session recording">
+        <p>
+          We partner with Microsoft Clarity to capture how you use and interact with our website
+          through behavioural metrics, heatmaps, and session replay. This shows us the pages you
+          visit, how you scroll, and where you click or tap. We use this information to find and fix
+          problems on our site, improve our products and services, understand which products are
+          popular, and for fraud and security purposes.
+        </p>
+        <p>
+          Website usage data is captured using first- and third-party cookies and other tracking
+          technologies. By using our website, you agree that we and Microsoft can collect and use
+          this data. For more information about how Microsoft collects and uses your data, visit the{' '}
+          <a
+            href="https://www.microsoft.com/privacy/privacystatement"
+            className="text-[#A8552C] no-underline hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A8552C] rounded-sm"
+          >
+            Microsoft Privacy Statement
+          </a>
+          .
         </p>
       </Section>
 
