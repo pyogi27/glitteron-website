@@ -7,7 +7,7 @@ import JsonLd from '@/components/seo/JsonLd'
 import { breadcrumbSchema } from '@/lib/seo/schema'
 import { categoryIdOf, fetchCategories, fetchProducts, mapApiProduct } from '@/lib/api/server'
 import { dedupeProducts } from '@/lib/homePicks'
-import { inPriceGroup, isNewYear, PICK_SLUGS, PRICE_GROUPS, priceGroupHref } from '@/lib/newYear'
+import { inPriceGroup, isNewYear, LEFT_OUT_SLUGS, PICK_SLUGS, PRICE_GROUPS, priceGroupHref } from '@/lib/newYear'
 import { FREE_SHIPPING_MIN_LABEL } from '@/lib/shipping'
 
 /** Two full rows at four across, four at two across. */
@@ -34,7 +34,7 @@ export default async function NewYearPage() {
     const products = dedupeProducts(results[i].products.map(p => mapApiProduct(p, categoryNames.get(categoryIdOf(p)))))
       // Checked again on the price the card shows: a light sold in several sizes can
       // match the backend's filter on a price that is not the one listed.
-      .filter(p => inPriceGroup(group, p.price))
+      .filter(p => inPriceGroup(group, p.price) && !LEFT_OUT_SLUGS.includes(p.slug))
     const picked = products.filter(p => PICK_SLUGS.includes(p.slug))
     const rest = products.filter(p => !PICK_SLUGS.includes(p.slug))
     return { ...group, products: [...picked, ...rest].slice(0, CARDS_PER_GROUP) }

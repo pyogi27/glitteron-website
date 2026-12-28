@@ -19,7 +19,7 @@ import { categoryPath } from '@/lib/data/categories'
 import { listingPrice } from '@/lib/pricing'
 import { promoImageOf, promoValueLine } from '@/lib/promoBanners'
 import { dedupeProducts, selectPicks } from '@/lib/homePicks'
-import { heroLine, isNewYear, PICK_SLUGS } from '@/lib/newYear'
+import { heroLine, isNewYear, LEFT_OUT_SLUGS, PICK_SLUGS } from '@/lib/newYear'
 import { slugify } from '@/lib/api/slug'
 
 // Moved off the root layout: there it was inherited by every page that did not
@@ -64,7 +64,7 @@ export default async function HomePage() {
   // Dedupe first: /api/products returns the same product more than once in a
   // single page of results (MT3803-2 came back at both index 8 and 16), so
   // slicing alone still repeated cards inside one carousel.
-  const catalog = dedupeProducts(featured)
+  const catalog = dedupeProducts(featured).filter(p => !LEFT_OUT_SLUGS.includes(p.slug))
 
   // flatMap over the ids, not a sort on the API order: an id the backend drops
   // just yields one fewer card.

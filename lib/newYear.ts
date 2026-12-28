@@ -30,12 +30,19 @@ export const PICK_SLUGS = [
   'frosted-glass-flower-cluster-chandelier-with-golden-details',
   'golden-twin-cylindrical-glass-decorative-wall-light',
   'cream-fluted-marble-pendant-light',
-  'golden-curved-arm-wall-light-with-white-glass-globe',
+  'vintage-inspired-fluted-glass-pendant-light-with-gun-black-finish',
   'amber-glass-led-cluster-chandelier-with-eight-textured-shades',
   'modern-golden-ring-pendant-light-with-white-glass-globe',
   'clear-glass-globe-led-pendant-light-with-golden-stem',
   'golden-botanical-leaf-acrylic-led-chandelier',
 ]
+
+/**
+ * Lights kept off the homepage rails and /new-year, by slug. They still sell from the
+ * collections. This one's catalogue photo carries another shop's watermark: remove it
+ * from the list once the photo is replaced.
+ */
+export const LEFT_OUT_SLUGS = ['golden-curved-arm-wall-light-with-white-glass-globe']
 
 export interface PriceGroup {
   id: string
