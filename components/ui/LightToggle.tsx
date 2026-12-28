@@ -1,4 +1,5 @@
 'use client'
+import { playSwitchClick } from '@/lib/switchClick'
 
 interface LightToggleProps {
   on: boolean
@@ -14,7 +15,10 @@ export default function LightToggle({ on, onChange, label = 'Light' }: LightTogg
   return (
     <span
       className="flex items-center gap-2 select-none cursor-pointer"
-      onClick={() => onChange(!on)}
+      onClick={() => {
+        playSwitchClick(!on)
+        onChange(!on)
+      }}
     >
       {label && (
         <span className="text-[12px] tracking-[0.04em] text-[#5C4A3A]">{label}:</span>

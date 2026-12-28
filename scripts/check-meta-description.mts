@@ -13,7 +13,8 @@
  * cases pin the fallback order that replaced it.
  */
 import assert from 'node:assert/strict'
-import { productMetaDescription } from '../lib/seo/product-copy.ts'
+import { productBodyCopy, productMetaDescription } from '../lib/seo/product-copy.ts'
+import { FREE_SHIPPING_MIN, FREE_SHIPPING_MIN_LABEL } from '../lib/shipping.ts'
 
 const base = {
   name: 'H8907-1',
@@ -51,5 +52,17 @@ assert.equal(
   built,
   'unusable authored copy falls back to the attribute build',
 )
+
+// 5. Free delivery is only promised outright when this one product earns it. Also pins
+//    product-copy's own copy of the threshold to lib/shipping.ts.
+const atMin = { ...base, price: FREE_SHIPPING_MIN }
+const below = { ...base, price: FREE_SHIPPING_MIN - 1 }
+assert.ok(productMetaDescription(atMin).includes('with free delivery across India'))
+assert.ok(productBodyCopy(atMin).includes('Ships free anywhere in India'))
+for (const copy of [productMetaDescription(below), productBodyCopy(below), productBodyCopy({ ...base, price: undefined })]) {
+  assert.ok(copy.includes(`Free delivery on orders over ${FREE_SHIPPING_MIN_LABEL}`), copy)
+  assert.ok(!/ships free|with free delivery/i.test(copy), copy)
+}
+assert.ok(productMetaDescription(below).length <= 158, 'below-threshold build too long')
 
 console.log('check-meta-description: all assertions passed')

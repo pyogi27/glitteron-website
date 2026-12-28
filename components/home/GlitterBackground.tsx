@@ -10,11 +10,12 @@ const MAX_SPECKS = 1200
 interface Speck { x: number; y: number; r: number; color: string; phase: number; speed: number; drift: number }
 
 /**
- * Twinkling glitter behind the Deal of the Day. Fills its positioned parent, ignores
+ * Twinkling glitter behind the homepage picks and, thinner, over the New Year hero. Fills its positioned parent, ignores
  * the pointer, stops drawing while off screen, and holds one still frame under
- * prefers-reduced-motion.
+ * prefers-reduced-motion. `density` scales how many specks there are; `className` is for
+ * stacking only.
  */
-export default function GlitterBackground() {
+export default function GlitterBackground({ density = 1, className = '' }: { density?: number; className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -36,7 +37,7 @@ export default function GlitterBackground() {
       canvas.width = w * dpr
       canvas.height = h * dpr
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      const count = Math.min(MAX_SPECKS, Math.round((w * h) / AREA_PER_SPECK))
+      const count = Math.min(MAX_SPECKS, Math.round(((w * h) / AREA_PER_SPECK) * density))
       specks = Array.from({ length: count }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
@@ -105,7 +106,7 @@ export default function GlitterBackground() {
       ro.disconnect()
       io.disconnect()
     }
-  }, [])
+  }, [density])
 
-  return <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 w-full h-full pointer-events-none" />
+  return <canvas ref={canvasRef} aria-hidden="true" className={`absolute inset-0 w-full h-full pointer-events-none ${className}`} />
 }

@@ -4,6 +4,10 @@ import GoogleReviewsTicker from '@/components/reviews/GoogleReviewsTicker'
 import { fetchGoogleReviews } from '@/lib/api/googleReviews'
 import { trustedCountLabel } from '@/lib/googleReviews'
 
+/** Below this many reviews the heading doesn't quote the count: "Trusted by 2 customers"
+ *  undersells the store. The real count still shows beside the rating. */
+const MIN_COUNT_FOR_TRUSTED_BY = 100
+
 /** The store's Google Business Profile rating and reviews, straight from the Places
  *  API. Renders nothing when the API is unconfigured, fails or has no reviews with
  *  text — no placeholder numbers, ever. Not part of any JSON-LD: review markup is
@@ -26,7 +30,9 @@ export default async function GoogleReviewsBanner() {
         <div>
           <div className="text-[11px] font-medium tracking-[0.2em] uppercase text-[#C4714A] mb-4">Google Reviews</div>
           <h2 id="google-reviews-heading" className="font-serif text-[clamp(32px,4vw,48px)] font-normal leading-[1.15]">
-            Trusted by <em className="">{trustedCountLabel(data.count)}</em> customers
+            {data.count >= MIN_COUNT_FOR_TRUSTED_BY
+              ? <>Trusted by <em className="">{trustedCountLabel(data.count)}</em> customers</>
+              : <>What customers say on <em className="">Google</em></>}
           </h2>
 
           {/* Places policy: the Google Maps logo, 16–19px tall, with clear space around it. */}

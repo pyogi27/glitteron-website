@@ -1,3 +1,5 @@
+import { FREE_SHIPPING_MIN_LABEL } from '@/lib/shipping'
+
 // Slogan matches the footer brand column. About copy is drafted from the
 // /about and /faq pages and needs owner sign-off.
 export default function BrandBanner() {
@@ -16,7 +18,7 @@ export default function BrandBanner() {
         </p>
         <p className="text-[15px] text-dark/80 leading-[1.75]">
           We sell direct, with no showroom markup and no seasonal fake discounts, so the price you see is the price we
-          stand behind. Every order ships free across India.
+          stand behind. Delivery is free across India on orders over {FREE_SHIPPING_MIN_LABEL}.
         </p>
       </div>
     </section>

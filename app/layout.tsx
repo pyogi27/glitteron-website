@@ -9,7 +9,7 @@ import WhatsAppButton from '@/components/layout/WhatsAppButton'
 import TrustFactors from '@/components/layout/TrustFactors'
 import BrandBanner from '@/components/layout/BrandBanner'
 import GrainOverlay from '@/components/ui/GrainOverlay'
-import NewsletterPopup from '@/components/ui/NewsletterPopup'
+import RoomHelpPopup from '@/components/ui/RoomHelpPopup'
 import SessionRestorer from '@/components/auth/SessionRestorer'
 import { SITE_NAME, SITE_URL } from '@/lib/site'
 
@@ -28,7 +28,7 @@ const TITLE = 'Buy Decorative Lights Online in India | LitMeUp'
 // actually types; both were absent from the whole site while every competitor
 // ranking above us carries them in the title tag or a parent category.
 const DESCRIPTION =
-  'Buy handcrafted chandeliers and jhoomars, hanging and pendant lights, ceiling and wall lights online in India. Free shipping, 7-day returns.'
+  'Buy handcrafted chandeliers and jhoomars, hanging and pendant lights, ceiling and wall lights online in India. Free shipping over ₹5,000, 7-day returns.'
 
 export const metadata: Metadata = {
   // Makes every relative OG/Twitter/canonical URL absolute.
@@ -116,7 +116,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ClerkProvider signInUrl="/login" signUpUrl="/signup" appearance={CLERK_APPEARANCE}>
           <SessionRestorer />
           <GrainOverlay />
-          <NewsletterPopup />
+          <RoomHelpPopup />
           <Header />
           <main>{children}</main>
           <TrustFactors />
