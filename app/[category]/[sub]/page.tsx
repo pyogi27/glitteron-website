@@ -78,7 +78,7 @@ function resolve(category: LightCategory, sub: string): Resolved | undefined {
     const heading = `${category.shortName} Under ${price}`
     return {
       title: `Buy ${category.shortName} Under ${price} Online in India`,
-      description: `Handcrafted ${category.shortName.toLowerCase()} under ${price}, shipped free anywhere in India. 7-day returns, dimmable as standard.`,
+      description: `Handcrafted ${category.shortName.toLowerCase()} under ${price}, shipped free on orders over ₹5,000. 7-day returns, dimmable as standard.`,
       heading,
       subtitle: `Handcrafted ${category.shortName.toLowerCase()} at ${price} and below.`,
       intro: [
@@ -104,12 +104,12 @@ function resolve(category: LightCategory, sub: string): Resolved | undefined {
     const lower = category.shortName.toLowerCase()
     return {
       title: `Buy ${heading} Online in India — Handcrafted`,
-      description: `Buy handcrafted ${facet.adjective.toLowerCase()} ${lower} online in India. Free shipping, 7-day returns, dimmable as standard.`,
+      description: `Buy handcrafted ${facet.adjective.toLowerCase()} ${lower} online in India. Free shipping over ₹5,000, 7-day returns, dimmable as standard.`,
       heading,
       subtitle: `Handcrafted ${lower} in ${facet.noun}.`,
       intro: [
         ...facet.note,
-        `Everything on this page is ${lower} in ${facet.noun}, assembled and inspected in our Surat workshop, dimmable as standard, and shipped free anywhere in India like the rest of the range.`,
+        `Everything on this page is ${lower} in ${facet.noun}, assembled and inspected in our Surat workshop, dimmable as standard, and shipped free on orders over ₹5,000 like the rest of the range.`,
       ],
       faqs: facet.faqs,
       ...(facet.kind === 'materials' ? { material: facet.slug } : { color: facet.slug }),

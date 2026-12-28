@@ -8,7 +8,7 @@ import StatsDivider from '@/components/home/StatsDivider'
 import RoomGrid from '@/components/home/RoomGrid'
 import ConsultationSection from '@/components/home/ConsultationSection'
 import PromoBanners from '@/components/home/PromoBanners'
-import DealOfTheDay from '@/components/home/DealOfTheDay'
+import HomePicks from '@/components/home/HomePicks'
 import SocialGrid from '@/components/home/SocialGrid'
 import GoogleReviewsBanner from '@/components/reviews/GoogleReviewsBanner'
 import NewsletterStrip from '@/components/home/NewsletterStrip'
@@ -18,7 +18,9 @@ import { fetchCategories, fetchFeaturedProducts, fetchProductVideos, fetchProduc
 import { categoryPath } from '@/lib/data/categories'
 import { listingPrice } from '@/lib/pricing'
 import { promoImageOf, promoValueLine } from '@/lib/promoBanners'
-import { dedupeProducts, selectDealProducts } from '@/lib/dealOfTheDay'
+import { dedupeProducts, selectPicks } from '@/lib/homePicks'
+import { heroLine, isNewYear, PICK_SLUGS } from '@/lib/newYear'
+import { slugify } from '@/lib/api/slug'
 
 // Moved off the root layout: there it was inherited by every page that did not
 // set its own canonical, so the account and cart pages each named the homepage
@@ -68,8 +70,27 @@ export default async function HomePage() {
   // just yields one fewer card.
   const collections = COLLECTION_ORDER.flatMap(id => apiCategories.filter(c => Number(c.id) === id))
 
-  const newArrivals = catalog.slice(0, 8)
-  const bestsellers = catalog.slice(8, 24)
+  // The hand-picked rail draws on what is already fetched: the featured page plus the
+  // three promo categories (~650 products). Only the picks themselves are mapped.
+  // ponytail: a pick from another category resolves only if it is on the featured page;
+  // fetch it by slug if one ever needs to come from elsewhere.
+  const now = Date.now()
+  const newYear = isNewYear(now)
+  const pickSlugs = new Set(PICK_SLUGS)
+  const picks = selectPicks(
+    PICK_SLUGS,
+    [
+      ...catalog,
+      ...promoProducts.flatMap(r => r.products.filter(p => pickSlugs.has(p.slug ?? slugify(p.name))).map(p => mapApiProduct(p))),
+    ],
+    catalog,
+  )
+
+  // What is already in the picks does not repeat in the two carousels below it.
+  const pickedIds = new Set(picks.map(p => p.id))
+  const unpicked = catalog.filter(p => !pickedIds.has(p.id))
+  const newArrivals = unpicked.slice(0, 8)
+  const bestsellers = unpicked.slice(8, 24)
 
   const promoBanners = PROMO_BANNERS.map((b, i) => {
     const category = apiCategories.find(c => Number(c.id) === b.id)
@@ -85,16 +106,6 @@ export default async function HomePage() {
     }
   })
 
-  // Deal of the Day draws on what is already fetched: the featured page plus the three
-  // promo categories (~650 products). Only discounted rows are mapped, so the extra
-  // work is proportional to the deals, not the catalogue.
-  // ponytail: categories outside PROMO_BANNERS only contribute via `featured`; fetch
-  // them too if their discounts go missing from the carousel.
-  const deals = selectDealProducts(
-    [...catalog, ...promoProducts.flatMap(r => r.products.filter(p => (listingPrice(p).discount ?? 0) > 0).map(p => mapApiProduct(p)))],
-    catalog,
-  )
-
   // One or two videos read as a broken rail, so a thin (or failed) response
   // drops the section.
   const showVideos = videos.length >= 3
@@ -104,10 +115,10 @@ export default async function HomePage() {
       <JsonLd data={organizationSchema()} />
       <JsonLd data={websiteSchema()} />
       <TickerStrip />
-      <HeroSection />
+      <HeroSection line={heroLine(now)} newYear={newYear} />
       <CollectionsSection categories={collections.length > 0 ? collections : undefined} />
       <PromoBanners banners={promoBanners} />
-      <DealOfTheDay products={deals} />
+      <HomePicks products={picks} newYear={newYear} />
       <ProductCarousel titlePrefix="New" titleHighlight="Arrivals" label="Just In" products={newArrivals} />
       {showVideos && videos.map(v => {
         const schema = videoObjectSchema(v)

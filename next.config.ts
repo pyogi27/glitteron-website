@@ -29,12 +29,17 @@ const REDIRECTED_HOSTS = [
 const nextConfig: NextConfig = {
   output: 'standalone',
   async redirects() {
-    return REDIRECTED_HOSTS.map(host => ({
-      source: '/:path*',
-      has: [{ type: 'host' as const, value: host }],
-      destination: `https://${CANONICAL_HOST}/:path*`,
-      permanent: true,
-    }))
+    return [
+      ...REDIRECTED_HOSTS.map(host => ({
+        source: '/:path*',
+        has: [{ type: 'host' as const, value: host }],
+        destination: `https://${CANONICAL_HOST}/:path*`,
+        permanent: true,
+      })),
+      // The old deals page. Temporary, because /new-year itself is seasonal and sends
+      // visitors on to /collections once it ends (app/new-year/page.tsx).
+      { source: '/deal-of-the-day', destination: '/new-year', permanent: false },
+    ]
   },
   images: {
     // 75 is Next 16's default; 90 is for category banners, which visibly lose detail at 75.

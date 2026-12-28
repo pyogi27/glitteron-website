@@ -154,6 +154,17 @@ function clamp(text: string, max: number): string {
   return `${(boundary > 0 ? cut.slice(0, boundary) : cut).replace(/[,—-]$/, '')}…`
 }
 
+// Mirrors FREE_SHIPPING_MIN in lib/shipping.ts. Written out because this file is also run
+// by plain Node (scripts/check-meta-description.mts), which can't resolve that import;
+// that same script fails if the two drift apart.
+const FREE_DELIVERY_MIN = 5000
+const FREE_DELIVERY_RULE = 'Free delivery on orders over ₹5,000.'
+
+/** True when this one product already earns free delivery by itself. */
+function shipsFree(price?: number): boolean {
+  return (price ?? 0) >= FREE_DELIVERY_MIN
+}
+
 function formatPrice(price?: number): string {
   if (!price || price <= 0) return ''
   return `₹${new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(price)}`
@@ -261,8 +272,10 @@ function attributeMetaDescription(p: ProductCopyInput): string {
 
   const price = formatPrice(p.price)
   const commerce = price
-    ? `${price} with free delivery across India and 7-day returns.`
-    : 'Free delivery across India and 7-day returns.'
+    ? shipsFree(p.price)
+      ? `${price} with free delivery across India and 7-day returns.`
+      : `${price} with 7-day returns. ${FREE_DELIVERY_RULE}`
+    : `${FREE_DELIVERY_RULE} 7-day returns.`
 
   // Capitalise the opening fact — it starts the sentence.
   const sentence = facts ? `${facts[0].toUpperCase()}${facts.slice(1)}. ` : ''
@@ -320,7 +333,9 @@ export function productBodyCopy(p: ProductCopyInput): string {
     sentences.push(`Suited to the ${joinProse(rooms)}.`)
   }
 
-  sentences.push('Ships free anywhere in India with 7-day returns.')
+  sentences.push(
+    shipsFree(p.price) ? 'Ships free anywhere in India with 7-day returns.' : `${FREE_DELIVERY_RULE} 7-day returns.`,
+  )
 
   return sentences.join(' ')
 }

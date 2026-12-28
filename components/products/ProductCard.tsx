@@ -11,8 +11,8 @@ import { useWishlistStore } from '@/lib/stores/wishlistStore'
 import { useFilterStore } from '@/lib/stores/filterStore'
 import { imageHasBackdrop } from '@/lib/cardImage'
 
-/** `deal`: the homepage Deal of the Day card — the shared card on a light panel, discount as its badge. */
-type CardVariant = 'grid' | 'list' | 'related' | 'deal'
+/** `pick`: the homepage hand-picked rail's card, the shared card with any discount as its badge. */
+type CardVariant = 'grid' | 'list' | 'related' | 'pick'
 
 interface ProductCardProps {
   product: Product
@@ -42,8 +42,8 @@ export const EAGER_CARDS = 4
 // `sizes` hints, matched to each variant's rendered width per breakpoint.
 // List: 38% of the card on phones, capped at 220px.
 const LIST_SIZES = '(min-width: 640px) 220px, 38vw'
-// Deal: fixed-width rail item (DealOfTheDay: w-[220px] md:w-[236px]).
-const DEAL_SIZES = '(min-width: 768px) 236px, 220px'
+// Pick: fixed-width rail item (HomePicks: w-[220px] md:w-[236px]).
+const PICK_SIZES = '(min-width: 768px) 236px, 220px'
 // Related: 1 column, 2 from sm, 4 from lg inside max-w-6xl.
 const RELATED_SIZES = '(min-width: 1024px) 270px, (min-width: 640px) 50vw, 100vw'
 // Grid: 2 columns, 3+ from lg (collections, wishlist).
@@ -193,18 +193,18 @@ export default function ProductCard({ product, variant = 'grid', priority = fals
     )
   }
 
-  // ── Grid / Related / Deal ──
+  // ── Grid / Related / Pick ──
   // One card everywhere, modelled on the Fig Living grid: image tile with a tinted
   // badge, then name and price always visible underneath. No hover reveal, which
   // touch screens cannot trigger. An <article> with two links to the product, not
   // one big <Link>, so the wishlist and add buttons are real buttons rather than
   // ones nested in an <a>. The image link is a duplicate, so it is hidden from
   // keyboard and screen readers; the name link is the one they use.
-  // `deal` sits on the dark Deal of the Day ground, so it gets a light panel and
-  // the discount as its badge.
+  // `pick` sits on the dark ground of the homepage rail and shows any discount as
+  // its badge.
   const href = `/collections/${product.slug}`
-  const isDeal = variant === 'deal'
-  const imgSizes = isDeal ? DEAL_SIZES : variant === 'related' ? RELATED_SIZES : sizes ?? GRID_SIZES
+  const isPick = variant === 'pick'
+  const imgSizes = isPick ? PICK_SIZES : variant === 'related' ? RELATED_SIZES : sizes ?? GRID_SIZES
   // Padding on the <img> itself: object-contain fits the photo inside the content
   // box, so any aspect ratio (tall lamp, wide chandelier) shows whole and clear of
   // the rounded corners and the overlaid buttons. Backdrop shots drop it and cover.
@@ -241,7 +241,7 @@ export default function ProductCard({ product, variant = 'grid', priority = fals
           )}
         </Link>
 
-        {isDeal && product.discount
+        {isPick && product.discount
           ? <Badge variant="sale" label={`${product.discount}% Off`} />
           : product.badge && <Badge variant={product.badge} />}
 
@@ -289,7 +289,7 @@ export default function ProductCard({ product, variant = 'grid', priority = fals
           {product.originalPrice && (
             <s className="font-medium text-[#6E655C]">₹{product.originalPrice.toLocaleString('en-IN')}</s>
           )}
-          {product.discount && !isDeal && (
+          {product.discount && !isPick && (
             <span className="text-[11px] text-[#2E6B2A]">{product.discount}% off</span>
           )}
         </div>
