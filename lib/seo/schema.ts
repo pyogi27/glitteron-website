@@ -1,6 +1,6 @@
 import type { Product } from '@/lib/types'
 import type { VideoItem } from '@/lib/api/videos'
-import { SITE_NAME, SITE_URL, absoluteUrl } from '@/lib/site'
+import { SITE_NAME, SITE_URL, absoluteUrl, SOCIAL_LINKS } from '@/lib/site'
 import { COMPANY } from '@/lib/company'
 
 /** Prices are quoted in INR across the catalog. */
@@ -45,7 +45,7 @@ export function organizationSchema() {
     '@id': `${SITE_URL}/#organization`,
     name: SITE_NAME,
     url: SITE_URL,
-    logo: absoluteUrl('/icon.png'),
+    logo: absoluteUrl('/apple-icon.png'),
     image: absoluteUrl('/opengraph-image.png'),
     description:
       '500+ handcrafted chandeliers & pendant lights for spaces that deserve to glow.',
@@ -72,8 +72,7 @@ export function organizationSchema() {
       availableLanguage: 'en',
     },
     hasMerchantReturnPolicy: returnPolicy,
-    // Keep in sync with SOCIAL_LINKS in components/layout/Footer.tsx.
-    sameAs: ['https://www.instagram.com/litmeup.in/'],
+    sameAs: SOCIAL_LINKS.map(l => l.href),
   }
 }
 

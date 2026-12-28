@@ -9,12 +9,8 @@ export default function CategoryLoading() {
   return (
     <div aria-busy="true" className="motion-safe:animate-pulse">
       <span className="sr-only" role="status">Loading products…</span>
-      <div className="pt-header bg-[#EDE8E0] pb-12 px-6 md:px-12">
-        <div className="max-w-[900px] pt-12 space-y-4">
-          <div className="h-3 w-32 rounded bg-[#D8D0C4]" />
-          <div className="h-12 w-3/5 rounded bg-[#D8D0C4]" />
-          <div className="h-4 w-80 max-w-full rounded bg-[#D8D0C4]" />
-        </div>
+      <div className="pt-header bg-[#EDE8E0]">
+        <div className="aspect-[4/1] bg-[#E4DDD2]" />
       </div>
       <div className="min-h-screen bg-[#EDE8E0] p-4 sm:p-8">
         <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6 pt-4">

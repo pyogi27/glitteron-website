@@ -1,12 +1,5 @@
 import { categories } from '@/lib/data/categories'
 
-// Only profiles we can verify. Dead href="#" links are worse than no link, and
-// each real one is a sameAs signal for the Organization schema.
-// TODO: add facebook / pinterest / youtube here once those profiles exist.
-export const SOCIAL_LINKS = [
-  { platform: 'Instagram', href: 'https://www.instagram.com/litmeup.in/' },
-] as const
-
 // Category links point at the flat landing pages (/pendant-lights), not the
 // ?category= filter view — those are the indexed URLs and the ones carrying the
 // category copy. Room links point at the real /rooms/[slug] pages.

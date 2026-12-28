@@ -45,6 +45,8 @@ interface Props {
   breadcrumb: { name: string; path: string }[]
   /** Category banner URL; alt text is the category name. Omitted where there is none. */
   bannerImage?: string
+  /** The banner belongs to a parent category, so print this page's heading under it. */
+  showHeading?: boolean
   /** Bottom-of-page copy: category prose, FAQs, internal links. */
   children?: React.ReactNode
 }
@@ -71,6 +73,7 @@ export default async function CollectionView({
   listPath,
   breadcrumb,
   bannerImage,
+  showHeading,
   children,
 }: Props) {
   const minPrice = minPriceStr ? Number(minPriceStr) : undefined
@@ -166,6 +169,7 @@ export default async function CollectionView({
       {products.length > 0 && <JsonLd data={itemListSchema(products, listPath)} />}
       <PageBanner
         title={heading}
+        showTitle={showHeading}
         subtitle={subtitle}
         image={bannerImage ? { src: bannerImage, alt: categoryName ?? heading } : undefined}
         stats={[

@@ -8,15 +8,15 @@ interface LogoProps {
   lockup?: boolean
 }
 
-// ponytail: official stacked artwork used as-is — no crops, no redraw.
-// Source is 1624x2484 (0.654:1), so height drives the size and width follows.
-const ART_W = 1624
-const ART_H = 2484
+// Supplied TM artwork, trimmed to its bounds: dark ink as drawn, cream for dark backgrounds.
+// Height drives the size and width follows.
+const ART_W = 598
+const ART_H = 790
 
 export default function Logo({ light = false, lockup = false }: LogoProps) {
   const src = light
-    ? '/brand/lit-me-up-stacked-reversed-transparent.png'
-    : '/brand/lit-me-up-stacked-transparent.png'
+    ? '/brand/lit-me-up-tm-reversed.png'
+    : '/brand/lit-me-up-tm.png'
 
   return (
     <Link href="/" aria-label="LitMeUp — home" className="inline-flex no-underline">
@@ -26,7 +26,7 @@ export default function Logo({ light = false, lockup = false }: LogoProps) {
         width={ART_W}
         height={ART_H}
         priority
-        sizes={lockup ? '131px' : '59px'}
+        sizes={lockup ? '152px' : '68px'}
         className={lockup ? 'h-[200px] w-auto' : 'h-[90px] w-auto'}
       />
     </Link>

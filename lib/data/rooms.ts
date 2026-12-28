@@ -21,7 +21,7 @@ export const rooms: Room[] = [
     tag: 'Statement Lighting',
     subtitle: 'Chandeliers · Pendants · Clusters',
     count: 128,
-    image: 'https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg?auto=compress&cs=tinysrgb&w=900&h=1100&fit=crop',
+    image: '/rooms/cards/living-room.jpg',
   },
   {
     id: '2',
@@ -31,7 +31,7 @@ export const rooms: Room[] = [
     tag: 'Pendant Clusters',
     subtitle: 'Pendants · Clusters',
     count: 72,
-    image: 'https://images.pexels.com/photos/1395967/pexels-photo-1395967.jpeg?auto=compress&cs=tinysrgb&w=800&h=640&fit=crop',
+    image: '/rooms/cards/dining-room.jpg',
   },
   {
     id: '3',
@@ -41,7 +41,7 @@ export const rooms: Room[] = [
     tag: 'Soft Ambience',
     subtitle: 'Domes · Teardrops',
     count: 58,
-    image: 'https://images.pexels.com/photos/1743231/pexels-photo-1743231.jpeg?auto=compress&cs=tinysrgb&w=700&h=640&fit=crop',
+    image: '/rooms/cards/bedroom.jpg',
   },
   {
     id: '4',
@@ -51,7 +51,7 @@ export const rooms: Room[] = [
     tag: 'Kitchen',
     subtitle: 'Linear · Bar Pendants',
     count: 44,
-    image: 'https://images.pexels.com/photos/1457842/pexels-photo-1457842.jpeg?auto=compress&cs=tinysrgb&w=800&h=520&fit=crop',
+    image: '/rooms/cards/kitchen.jpg',
   },
   {
     id: '5',

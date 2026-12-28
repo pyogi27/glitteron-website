@@ -218,6 +218,7 @@ export default async function CategorySubPage({ params, searchParams }: Props) {
         categoryName={category.name}
         categoryNames={category.names}
         bannerImage={bannerImage}
+        showHeading
         whereUsed={resolved.whereUsed}
         material={resolved.material}
         color={resolved.color}

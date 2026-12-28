@@ -41,19 +41,17 @@ export default function RoomGrid() {
               alt={room.name}
               fill
               className="rg-img object-cover object-center"
-              sizes="(max-width: 1024px) 50vw, 33vw"
+              sizes={i === 0 ? "48vw" : "(max-width: 1024px) 50vw, 33vw"}
               priority={i === 0}
             />
 
             {/* Base gradient overlay */}
             <div
-              className="rg-overlay absolute inset-0 z-[1] transition-all duration-[400ms]"
-              // Text sits over uncontrolled stock photography, so the scrim has to
-              // hold contrast against the worst case (a near-white frame), not the
-              // average one. The original 0.22 alpha in this band left the tag at
-              // 1.27:1. At 0.78 the #F2C4A0 tag clears 5.8:1 even over pure white.
+              className="rg-overlay absolute inset-0 z-[1]"
+              // Shade only behind the text, so the room stays visible above it. 0.78 up to the
+              // tag keeps #F2C4A0 above 5.8:1 even over pure white; the big card's text sits higher.
               style={{
-                background: 'linear-gradient(to top, rgba(26,18,16,0.92) 0%, rgba(26,18,16,0.78) 55%, rgba(26,18,16,0.10) 100%)',
+                background: `linear-gradient(to top, rgba(26,18,16,0.88) 0, rgba(26,18,16,0.78) ${i === 0 ? 180 : 135}px, transparent ${i === 0 ? 290 : 220}px)`,
               }}
             />
 
@@ -115,7 +113,7 @@ export default function RoomGrid() {
               alt={room.name}
               fill
               className="object-cover object-center"
-              sizes="50vw"
+              sizes={i === 0 ? "100vw" : "50vw"}
             />
             <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(26,18,16,0.78) 0%, transparent 60%)' }} />
             <div className="absolute bottom-3 left-4">

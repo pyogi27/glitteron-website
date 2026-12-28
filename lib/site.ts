@@ -19,3 +19,11 @@ export const SITE_NAME = 'LitMeUp'
 export function absoluteUrl(path: string): string {
   return `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`
 }
+
+/** Official profiles: the footer icons and the Organization schema's sameAs. */
+export const SOCIAL_LINKS = [
+  { platform: 'Instagram', href: 'https://www.instagram.com/litmeup.in' },
+  { platform: 'Facebook', href: 'https://www.facebook.com/litmeup.in' },
+  { platform: 'YouTube', href: 'https://www.youtube.com/@litmeup-in' },
+  { platform: 'Pinterest', href: 'https://in.pinterest.com/litmeupin' },
+] as const

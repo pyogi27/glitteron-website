@@ -296,26 +296,12 @@
     will-change: transform;
   }
 
-  .rg-overlay {
-    transition: background 0.4s;
-  }
-
   .rg-tag {
     opacity: 0.8;
     transition: opacity 0.3s;
   }
 
   .rg-card:hover .rg-tag { opacity: 1; }
-
-  /* On hover, darken the overlay */
-  .room-grid:has(.rg-card:hover) .rg-card:hover .rg-overlay {
-    background: linear-gradient(
-      to top,
-      rgba(44, 40, 37, 0.92) 0%,
-      rgba(44, 40, 37, 0.35) 50%,
-      transparent 100%
-    ) !important;
-  }
 
   /* Terracotta tint layer */
   .rg-card::after {
