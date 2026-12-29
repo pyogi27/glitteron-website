@@ -44,7 +44,7 @@ afterwards; they contain live secrets.
 
 ## Policy notes
 
-- Responses are cached for 1 hour (`REVALIDATE_SECONDS` in `lib/api/googleReviews.ts`).
+- Responses are cached for 15 minutes (`REVALIDATE_SECONDS` in `lib/api/googleReviews.ts`).
   Google's terms only permit caching place IDs; this is a deliberate trade-off for cost and
   ISR. Switch to `cache: "no-store"` for strict compliance.
 - Required on screen: the Google Maps logo, author name/avatar/link, and a link from each

@@ -7,10 +7,10 @@ const PLACE_ID = process.env.GOOGLE_PLACE_ID;
 
 const FIELD_MASK = "rating,userRatingCount,reviews,googleMapsUri,googleMapsLinks.reviewsUri";
 const TIMEOUT_MS = 5000;
-// ponytail: an hour, the same window as the product pages. Places terms only let place
+// ponytail: 15 minutes, so new reviews show up quickly. Places terms only let place
 // IDs be cached, so this is an accepted deviation (chosen 2026-10-22); drop to
 // `cache: "no-store"` if it has to be strictly compliant.
-const REVALIDATE_SECONDS = 3600;
+const REVALIDATE_SECONDS = 900;
 
 let warnedMissingEnv = false;
 
