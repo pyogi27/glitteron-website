@@ -19,6 +19,7 @@ import type {
 } from "./types";
 import { displayPrice, listingPrice } from "@/lib/pricing";
 import { productBadge } from "@/lib/badge";
+import { productTraits, rankRelated, type ProductTraits } from "@/lib/relatedProducts";
 import { parseHeightMm } from "@/lib/ar/helpers";
 
 const BACKEND = process.env.API_URL ?? "http://localhost:3000";
@@ -636,23 +637,36 @@ export async function fetchProductById(id: number): Promise<Product | null> {
   }
 }
 
-// Fetch related products by category
+// Reading traits off names and descriptions costs ~9ms for the whole catalogue, so
+// they are kept per record; a refreshed catalogue brings new records and new traits.
+const traitsCache = new WeakMap<ApiProduct, ProductTraits>();
+
+function traitsOf(p: ApiProduct): ProductTraits {
+  const cached = traitsCache.get(p);
+  if (cached) return cached;
+  const { materials, bodyColors } = p as ApiProductDetail;
+  const traits = productTraits({
+    id: p.id,
+    categoryId: categoryIdOf(p),
+    price: listingPrice(p).price,
+    name: p.name,
+    description: p.description,
+    materials,
+    bodyColors,
+  });
+  traitsCache.set(p, traits);
+  return traits;
+}
+
+/**
+ * In-stock products closest to `current` in material, colour, style and price, same
+ * category first. Ranks the memoised catalogue, so it makes no request of its own;
+ * stock can therefore lag by up to CATALOG_TTL_MS.
+ */
 export async function fetchRelatedProducts(
-  categoryId: number,
-  excludeId: number,
+  current: ApiProduct,
   limit: number = 4,
 ): Promise<Product[]> {
-  if (!categoryId) return [];
-
-  const { products: apiProducts } = await fetchProducts({
-    categoryId,
-    limit: limit + 1, // Fetch extra in case we need to exclude current product
-  });
-
-  // Filter out the current product
-  const filtered = apiProducts
-    .filter((p) => p.id !== excludeId)
-    .slice(0, limit);
-
-  return filtered.map((p) => mapApiProduct(p));
+  const inStock = (await getCatalog()).filter((p) => resolveStock(p) > 0);
+  return rankRelated(current, inStock, traitsOf, limit).map((p) => mapApiProduct(p));
 }

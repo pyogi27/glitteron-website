@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import type { Product } from '@/lib/types'
 import { getProductBySlug, getRelatedProducts } from '@/lib/data/products'
-import { categoryIdOf, fetchProducts, fetchRelatedProducts, findApiProductBySlug, fetchProductById, mapApiProduct, resolveCategoryName, slugify } from '@/lib/api/server'
+import { fetchProducts, fetchRelatedProducts, findApiProductBySlug, fetchProductById, resolveCategoryName, slugify } from '@/lib/api/server'
 import { productMetaDescription, productTitle } from '@/lib/seo/product-copy'
 import ProductHero from '@/components/product/ProductHero'
 import ProductReviews from '@/components/product/ProductReviews'
@@ -113,16 +113,14 @@ export default async function ProductPage({ params }: Props) {
   const apiProduct = await findApiProductBySlug(slug)
   let product = null
 
-  let apiRelated: Product[] = []
+  let related: Product[] = []
   if (apiProduct) {
-    // categoryIdOf, not apiProduct.categoryId: the wire format is `category: "5"`.
     // Related needs only the listing record, so it runs alongside the detail fetch.
-    const categoryId = categoryIdOf(apiProduct)
-    const [detail, sameCategory] = await Promise.all([
+    const [detail, similar] = await Promise.all([
       fetchProductById(apiProduct.id),
-      categoryId ? fetchRelatedProducts(categoryId, apiProduct.id, 4) : Promise.resolve([]),
+      fetchRelatedProducts(apiProduct),
     ])
-    apiRelated = sameCategory
+    related = similar
     // GET /api/products/:id omits lightOnImage; the listing record carries it.
     if (detail) product = {
       ...detail,
@@ -137,20 +135,8 @@ export default async function ProductPage({ params }: Props) {
 
   if (!product) notFound()
 
-  let related = getRelatedProducts(product.id)
-  if (apiProduct) {
-    if (apiRelated.length === 0) {
-      // Fallback: fetch any real products excluding the current one
-      const { products: allProducts } = await fetchProducts({ limit: 5 })
-      apiRelated = allProducts
-        .filter((p) => p.id !== apiProduct.id)
-        .slice(0, 4)
-        .map((p) => mapApiProduct(p))
-    }
-    if (apiRelated.length > 0) {
-      related = apiRelated
-    }
-  }
+  // Demo products only ever sit beside a demo product, never on a real one.
+  if (!apiProduct) related = getRelatedProducts(product.id)
 
   return (
     <>
