@@ -602,6 +602,14 @@ html[data-chrome-hidden]:not(:has(:is(.site-header, .collection-toolbar) [aria-e
   translate: 0 calc(-100% - var(--spacing-header));
 }
 
+/* The "Added to cart" notification sits under the header, so it moves up with it. */
+.cart-notice {
+  transition: translate 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+}
+html[data-chrome-hidden]:not(:has(:is(.site-header, .collection-toolbar) [aria-expanded="true"])):not(:has(.site-header :focus-visible)) .cart-notice {
+  translate: 0 calc(-1 * var(--spacing-header));
+}
+
 /* ─────────────────────────────────────────────────────────────
    Reduced motion
 

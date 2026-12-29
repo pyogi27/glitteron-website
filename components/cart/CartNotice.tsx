@@ -28,7 +28,7 @@ export default function CartNotice() {
     // already know about.
     <div
       role="status"
-      className="fixed z-[95] left-4 right-4 sm:left-auto sm:right-6 sm:w-[360px] top-[calc(var(--spacing-header)+12px)] pointer-events-none"
+      className="cart-notice fixed z-[95] left-4 right-4 sm:left-auto sm:right-6 sm:w-[360px] top-[calc(var(--spacing-header)+12px)] pointer-events-none"
     >
       {notice && (
         <div
