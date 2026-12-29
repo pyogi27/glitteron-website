@@ -10,7 +10,7 @@ const STYLES: Record<BadgeVariant, string> = {
 const LABELS: Record<BadgeVariant, string> = {
   new: 'New',
   sale: 'Sale',
-  best: 'Trending Now',
+  best: 'Best Seller',
 }
 
 interface BadgeProps {

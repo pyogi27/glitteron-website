@@ -65,7 +65,9 @@ export interface ApiProduct {
   images?: Array<string | { url: string }>;
   rating?: number | string;
   reviewCount?: number | string;
-  badge?: "new" | "sale" | "best";
+  /** Decide the card badge, see lib/badge.ts. */
+  created_at?: string | null;
+  best_seller?: boolean | null;
   originalPrice?: number | string;
   discount?: number | string;
   // Website discounts (backend adds these for website requests only). discountedPrice

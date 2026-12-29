@@ -18,6 +18,7 @@ import type {
   ApiVariation,
 } from "./types";
 import { displayPrice, listingPrice } from "@/lib/pricing";
+import { productBadge } from "@/lib/badge";
 import { parseHeightMm } from "@/lib/ar/helpers";
 
 const BACKEND = process.env.API_URL ?? "http://localhost:3000";
@@ -174,7 +175,7 @@ export function mapApiProduct(p: ApiProduct, categoryName?: string): Product {
     headline: productHeadline(generated),
     subtitle: p.description ?? "",
     category: resolvedCategory,
-    badge: p.badge,
+    badge: productBadge(p),
     // A website discount from the backend wins over manually authored fields.
     ...listingPrice(p, {
       originalPrice: p.originalPrice != null ? toNumber(p.originalPrice) : undefined,

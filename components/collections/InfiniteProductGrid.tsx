@@ -5,6 +5,7 @@ import { useFilterStore } from '@/lib/stores/filterStore'
 import ProductCard, { EAGER_CARDS } from '@/components/products/ProductCard'
 import { useScrollRestoration } from '@/hooks/useScrollRestoration'
 import { listingPrice, type ListingFields } from '@/lib/pricing'
+import { productBadge, type BadgeFields } from '@/lib/badge'
 
 const BATCH_SIZE = 100
 
@@ -80,7 +81,8 @@ function mapRawProduct(p: RawProduct): Product {
     name: String(p.name ?? ''),
     subtitle: typeof p.description === 'string' ? p.description : '',
     category: categoryName,
-    badge: (p.badge === 'new' || p.badge === 'sale' || p.badge === 'best') ? p.badge : undefined,
+    badge: productBadge(p as BadgeFields),
+    hasVariations: p.hasVariations === true,
     // A website discount from the backend wins over manually authored fields.
     ...listingPrice(p as ListingFields, {
       originalPrice: p.originalPrice != null ? toNumber(p.originalPrice) : undefined,
