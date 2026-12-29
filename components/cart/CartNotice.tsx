@@ -43,7 +43,9 @@ export default function CartNotice() {
           )}
           <div className="min-w-0 flex-1">
             <p className="text-[13px] font-semibold leading-snug text-[#2C2825]">
-              {notice.added > 0 ? 'Added to cart' : 'All available stock is already in your cart'}
+              {notice.added === 0
+                ? 'All available stock is already in your cart'
+                : notice.capped ? 'Added all we have in stock' : 'Added to cart'}
             </p>
             <p className="line-clamp-2 text-[12px] leading-snug text-[#6E655C]">
               {notice.added > 1 && `${notice.added} × `}{notice.name}

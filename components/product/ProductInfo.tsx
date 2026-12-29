@@ -253,7 +253,7 @@ export default function ProductInfo({ product, onVariationChange }: Props) {
   const handleAddToCart = () => {
     const added = addToCart()
     setJustAdded(added > 0)
-    announceAdd({ name: product.headline || product.name, image: cartImage, added })
+    announceAdd({ name: product.headline || product.name, image: cartImage, added, capped: added < qty })
   }
 
   const addLabel = !inStock ? 'Out of Stock' : justAdded ? (

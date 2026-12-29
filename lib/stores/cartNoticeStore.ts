@@ -5,6 +5,8 @@ export interface CartNotice {
   image: string
   /** Units just added. 0 means the cart already held all the stock. */
   added: number
+  /** Fewer were added than asked for, because stock ran out. */
+  capped?: boolean
 }
 
 interface CartNoticeStore {
