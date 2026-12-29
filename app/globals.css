@@ -628,13 +628,11 @@ html[data-chrome-hidden]:not(:has(:is(.site-header, .collection-toolbar) [aria-e
     scroll-behavior: auto !important;
   }
 
-  /* The ticker translates its whole track; with animation stopped it would sit
-     mid-slide. Reset it and let the strip wrap instead of scroll. */
-  .animate-\[ticker_18s_linear_infinite\] {
-    transform: none !important;
-    flex-wrap: wrap;
-    white-space: normal;
-    gap: 1rem 2.5rem;
+  /* The ticker holds still on one line and is swiped instead. It must not wrap:
+     on a phone that stacks into a panel covering half the screen. */
+  .ticker-strip {
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 }
 

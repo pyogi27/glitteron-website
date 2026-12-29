@@ -16,8 +16,8 @@ export default function TickerStrip() {
 
   return (
     <div
-      aria-hidden={!visible}
-      className={`fixed top-header left-0 right-0 z-[90] bg-[#EDE8E0] border-b border-[#D8D0C4] flex items-center overflow-hidden py-3.5 transition-transform duration-500 ${
+      inert={!visible}
+      className={`ticker-strip fixed top-header left-0 right-0 z-[90] bg-[#EDE8E0] border-b border-[#D8D0C4] flex items-center overflow-hidden py-3.5 transition-transform duration-500 ${
         visible ? 'translate-y-0' : '-translate-y-[calc(100%+var(--spacing-header))]'
       }`}
     >
@@ -25,7 +25,8 @@ export default function TickerStrip() {
         {[...items, ...items].map((item, i) => (
           // #A8552C on #EDE8E0 measured 4.30:1 — just under the 4.5:1 AA floor
           // at this size. #96471F clears it.
-          <span key={`${item}-${i}`} className="text-[11px] font-medium tracking-[0.18em] uppercase flex items-center gap-4 text-[#96471F]">
+          // The second copy only exists to loop the animation.
+          <span key={`${item}-${i}`} aria-hidden={i >= items.length} className={`text-[11px] font-medium tracking-[0.18em] uppercase flex items-center gap-4 text-[#96471F] ${i >= items.length ? 'motion-reduce:hidden' : ''}`}>
             {item} <span className="text-[#6E655C]" aria-hidden="true">·</span>
           </span>
         ))}
