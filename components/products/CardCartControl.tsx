@@ -44,6 +44,7 @@ export default function CardCartControl({ product, ready, insideLink = false }: 
   }
 
   const maxQty = product.stock > 0 ? product.stock : undefined
+  const atCap = line != null && maxQty != null && line.quantity >= maxQty
 
   const handleAdd = (e: MouseEvent) => {
     e.preventDefault() // list view: do not follow the card's link
@@ -96,7 +97,9 @@ export default function CardCartControl({ product, ready, insideLink = false }: 
         type="button"
         onClick={handleAdd}
         aria-label={line ? `Add one more ${product.name}` : `Add ${product.name} to cart`}
-        className={ROUND}
+        // Not `disabled`: that drops keyboard focus, and a tap still explains why.
+        aria-disabled={atCap}
+        className={`${ROUND} ${atCap ? 'opacity-40' : ''}`}
       >
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
           <path d="M12 5v14M5 12h14" />
