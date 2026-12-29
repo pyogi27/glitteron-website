@@ -141,19 +141,22 @@ export default function ProductCard({ product, variant = 'grid', priority = fals
             />
           )}
         </div>
-        <div className="flex flex-col flex-1 min-w-0 p-4 sm:p-[20px_24px] justify-between">
+        <div className="flex flex-col flex-1 min-w-0 gap-2 p-3.5 sm:p-[20px_24px] justify-between">
           <div>
             <div className="text-[10px] text-gold tracking-[0.15em] uppercase font-medium mb-1.5">{product.category}</div>
             <div className="font-serif text-[20px] font-normal leading-[1.3] text-dark mb-1.5">{product.name}</div>
             <div className="text-[11.5px] text-mid-gray leading-[1.75] line-clamp-2">{product.subtitle}</div>
           </div>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-x-1.5 gap-y-2">
             <div>
-              <div className="flex items-center gap-1 mb-1">
-                <StarRating rating={product.rating} size={11} />
-                <span className="text-[10px] text-mid-gray ml-1">({product.reviewCount})</span>
-              </div>
-              <div className="text-[17px] font-medium text-dark flex items-baseline gap-1.5 flex-wrap">
+              {/* Hidden with no reviews, as on the product page. */}
+              {product.reviewCount > 0 && (
+                <div className="flex items-center gap-1 mb-1">
+                  <StarRating rating={product.rating} size={11} />
+                  <span className="text-[10px] text-mid-gray ml-1">({product.reviewCount})</span>
+                </div>
+              )}
+              <div className="text-[15px] sm:text-[17px] font-medium text-dark flex items-baseline gap-1.5 flex-wrap">
                 {formatListingPrice(product)}
                 {product.originalPrice && (
                   <span className="text-[13px] text-mid-gray line-through font-normal ml-1.5">₹{product.originalPrice.toLocaleString('en-IN')}</span>
