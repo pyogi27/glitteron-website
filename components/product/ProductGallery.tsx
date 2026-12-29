@@ -141,16 +141,18 @@ export default function ProductGallery({ images, name, lightOnImage }: Props) {
             />
           )}
 
-          {/* Light on/off */}
-          {litSrc && (
+          {/* Light on/off. First image only: the lit shot has no counterpart for the
+              other angles, so there the switch would click and do nothing. */}
+          {litSrc && active === 0 && (
             <div className="absolute bottom-4 left-4 z-10 bg-white/90 border border-[#D8D0C4] rounded-full px-3.5 py-2">
               <LightToggle on={lightOn} onChange={setLightOn} />
             </div>
           )}
 
           {/* Mobile dots — the only affordance telling a phone shopper more photos exist.
-              Raised above the light toggle when it shows: on a phone the two overlapped
-              and the dots ate taps meant for the toggle. */}
+              Raised above the light toggle: on a phone the two overlapped and the dots ate
+              taps meant for the toggle. Raised on every slide, not just the first, so the
+              dots do not jump mid-swipe. */}
           {images.length > 1 && (
             <div className={`lg:hidden absolute ${litSrc ? 'bottom-16' : 'bottom-4'} left-1/2 -translate-x-1/2 z-10 flex gap-1.5 bg-white/80 rounded-full px-2.5 py-2`}>
               {images.map((_, i) => (
