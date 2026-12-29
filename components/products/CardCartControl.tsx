@@ -5,7 +5,8 @@ import type { Product } from '@/lib/types'
 import { useCartStore } from '@/lib/stores/cartStore'
 import { announceAdd, tapHaptic } from '@/lib/stores/cartNoticeStore'
 
-const ROUND = 'w-9 h-9 rounded-full flex items-center justify-center border-none bg-[#2C2825] text-[#EDE8E0] no-underline cursor-pointer transition-[background,transform] duration-300 hover:bg-gold active:scale-95'
+// 36px to look at, 44px to tap: the ::after widens the target without covering the photo.
+const ROUND = 'relative after:absolute after:-inset-1 w-9 h-9 rounded-full flex items-center justify-center border-none bg-[#2C2825] text-[#EDE8E0] no-underline cursor-pointer transition-[background,transform] duration-300 hover:bg-gold active:scale-95'
 
 const optionsIcon = (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">

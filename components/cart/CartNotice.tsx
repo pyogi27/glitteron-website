@@ -60,7 +60,7 @@ export default function CartNotice() {
             type="button"
             onClick={close}
             aria-label="Close notification"
-            className="flex h-11 w-8 flex-shrink-0 cursor-pointer items-center justify-center text-[#6E655C] hover:text-[#2C2825]"
+            className="-mr-1.5 flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center text-[#6E655C] hover:text-[#2C2825]"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />
