@@ -174,7 +174,7 @@ function formatPrice(price?: number): string {
  * The <h1> and the name used in structured data.
  *
  * "1011" becomes "White Resin Pendant Light" — the model code stays visible on
- * the page as the SKU, so nothing is lost for a shopper searching by code.
+ * the page as the Model spec, so nothing is lost for a shopper searching by code.
  */
 export function productHeadline(p: ProductCopyInput): string {
   const noun = categoryNoun(p.categoryName)
@@ -368,7 +368,6 @@ export function productSpecs(p: ProductCopyInput): Record<string, string> {
     ['Length', across(p.productLength)],
     ['Weight', String(p.weight ?? '').trim()],
     ['Model', p.name.trim()],
-    ['SKU', p.sku?.trim() ?? ''],
   ]
 
   return Object.fromEntries(rows.filter(([, value]) => value.length > 0))

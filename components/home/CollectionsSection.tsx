@@ -93,25 +93,18 @@ export default function CollectionsSection({ categories = STATIC_CATEGORIES }: P
                 // Staggered only on the single desktop row; wrapped rows would look ragged.
                 className="group flex flex-col cursor-pointer w-[calc((100%-16px)/2)] md:w-[calc((100%-48px)/4)] lg:w-[calc((100%-96px)/7)] lg:even:mt-7 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-dark"
               >
-                {/* Arch frame, echoing the logo. Category art is a cutout on a neutral
-                    ground, so it sits on a sand surface instead of under a dark
-                    gradient. Multiply drops any off-white matte into the sand. */}
+                {/* Arch frame, echoing the logo. Category art is a 3:4 photo with its own
+                    backdrop, so it fills the frame; the arch trims the top corners. The
+                    sand gradient only shows while it loads. */}
                 <div className="relative aspect-[3/4] overflow-hidden rounded-t-[999px] rounded-b-2xl border border-warm-gray bg-[radial-gradient(120%_70%_at_50%_35%,#F3EEE6_0%,var(--color-offwhite)_100%)] transition-colors duration-500 [@media(hover:hover)]:group-hover:border-brand-clay">
-                  {/* Hover glow: its own layer because gradients cannot be transitioned. */}
-                  <div className="absolute inset-0 opacity-0 bg-[radial-gradient(120%_70%_at_50%_30%,#F6DDB0_0%,#E8C890_55%,transparent_100%)] transition-opacity duration-500 [@media(hover:hover)]:group-hover:opacity-100" />
                   <img
                     src={image || FALLBACK_IMAGES[i % FALLBACK_IMAGES.length]}
                     // Decorative: the label below already names the link.
                     alt=""
-                    className={
-                      image
-                        ? 'absolute inset-x-[6%] top-[8%] h-[88%] w-[88%] object-contain mix-blend-multiply transition-transform duration-700 ease-out [@media(hover:hover)]:group-hover:-translate-y-2 [@media(hover:hover)]:group-hover:scale-105'
-                        : 'absolute inset-0 h-full w-full object-cover transition-transform duration-700 [@media(hover:hover)]:group-hover:scale-105'
-                    }
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out [@media(hover:hover)]:group-hover:scale-105"
                   />
                   {/* Optional hover image, stacked over the main one and faded in: no src
-                      swap, no layout shift. It is a lifestyle photo, not a cutout, so it
-                      fills the arch with no blend. Touch devices cannot hover, so there it
+                      swap, no layout shift. Touch devices cannot hover, so there it
                       crossfades on its own loop, staggered per card into a ripple. */}
                   {cat.hoverImage?.trim() && (
                     <img

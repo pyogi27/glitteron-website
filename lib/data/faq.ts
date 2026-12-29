@@ -92,7 +92,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         question: 'Are LitMeUp lights dimmable?',
         answer:
-          'Our fixtures are designed dimmable as standard, with warm colour temperatures and glare-controlled diffusers. Check the specifications tab on the product page for the exact wattage and fitting of the piece you are looking at, or ask us with the SKU.',
+          'Our fixtures are designed dimmable as standard, with warm colour temperatures and glare-controlled diffusers. Check the specifications tab on the product page for the exact wattage and fitting of the piece you are looking at, or ask us with the product name.',
       },
       {
         question: 'Do you handle installation?',

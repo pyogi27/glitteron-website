@@ -42,8 +42,8 @@ export default function ProductDetails({ product }: { product: Product }) {
         ) : (
           <p className="text-[13.5px] leading-[1.9] text-[#A09488] ">
             Full specifications for this piece aren&apos;t published yet. The size and
-            finish options above are accurate, and the SKU will get you an exact answer
-            on dimensions and wattage from our team.
+            finish options above are accurate, and our team can give you an exact answer
+            on dimensions and wattage.
           </p>
         )}
       </Section>

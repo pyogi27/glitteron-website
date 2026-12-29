@@ -32,9 +32,6 @@ const noSubscribe = () => () => {}
 const useSecureContext = () =>
   useSyncExternalStore(noSubscribe, () => window.isSecureContext, () => true)
 
-/** At or below this many units the buy box says "Only N left". */
-const LOW_STOCK = 5
-
 const PERKS = [
   {
     label: 'Free Delivery',
@@ -237,7 +234,7 @@ export default function ProductInfo({ product, onVariationChange }: Props) {
       productVariationId: selectedVariation?.id,
       maxQty,
     })
-    setCapNote(added < qty ? `Only ${stock} available — your cart now has all of them.` : null)
+    setCapNote(added < qty ? 'Your cart now has all the stock available.' : null)
   }
 
   // Buy Now used to call handleAddToCart and stay put — same behaviour as Add to Cart
@@ -277,21 +274,17 @@ export default function ProductInfo({ product, onVariationChange }: Props) {
 
       {/* Title */}
       {/* The headline describes the piece; `name` is the model code and stays
-          visible on the SKU line below. */}
+          visible in the specifications table. */}
       <h1 className="font-serif text-[clamp(28px,3vw,40px)] font-normal leading-[1.2] text-[#2C2825] mb-2">
         {product.headline || product.name}
       </h1>
 
-      {/* SKU + Stock */}
-      <div className="flex items-center gap-4 text-[11px] text-[#A09488] mb-4 mt-3">
-        <span>SKU: {product.sku}</span>
+      {/* Stock */}
+      <div className="text-[11px] font-medium mb-4 mt-3">
         {inStock ? (
-          <span className="text-green-600 font-medium">
-            in stock
-            {stock <= LOW_STOCK && <span className="text-[#C4714A]"> · Only {stock} left</span>}
-          </span>
+          <span className="text-green-600">in stock</span>
         ) : (
-          <span className="text-[#C4714A] font-medium">out of stock</span>
+          <span className="text-[#C4714A]">out of stock</span>
         )}
       </div>
 
