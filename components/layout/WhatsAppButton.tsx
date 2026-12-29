@@ -11,7 +11,7 @@ const GLYPH =
 export default function WhatsAppButton() {
   return (
     <a
-      href={waMeUrl(COMPANY.phone, WHATSAPP_MESSAGE)}
+      href={waMeUrl(COMPANY.phoneE164, WHATSAPP_MESSAGE)}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"

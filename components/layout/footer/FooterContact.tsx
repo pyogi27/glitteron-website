@@ -11,7 +11,7 @@ export default function FooterContact() {
         <a href={COMPANY.phoneHref} className={FOOTER_LINK_CLASS}>{COMPANY.phone}</a>
         <a href={`mailto:${COMPANY.email}`} className={FOOTER_LINK_CLASS}>{COMPANY.email}</a>
         <a
-          href={waMeUrl(COMPANY.phone, WHATSAPP_MESSAGE)}
+          href={waMeUrl(COMPANY.phoneE164, WHATSAPP_MESSAGE)}
           target="_blank"
           rel="noopener noreferrer"
           className={FOOTER_LINK_CLASS}

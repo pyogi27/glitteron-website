@@ -1,8 +1,8 @@
 /**
  * A wa.me click-to-chat link with a prefilled message.
  *
- * wa.me wants the number as bare digits with the country code, so formatting
- * like COMPANY.phone's '+91 97278 00808' is stripped. A number that comes out
+ * wa.me wants the number as bare digits with the country code, so pass
+ * COMPANY.phoneE164, not the display-only COMPANY.phone. A number that comes out
  * empty or the wrong length throws: wa.me with no number opens WhatsApp's
  * share picker instead of our chat, which would fail silently for a customer.
  */

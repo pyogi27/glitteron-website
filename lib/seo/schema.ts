@@ -52,7 +52,7 @@ export function organizationSchema() {
     slogan: 'Illuminate every corner of your story.',
     foundingDate: '2016',
     email: COMPANY.email,
-    telephone: COMPANY.phone,
+    telephone: COMPANY.phoneE164,
     areaServed: { '@type': 'Country', name: 'India' },
     currenciesAccepted: CURRENCY,
     address: {
@@ -67,7 +67,7 @@ export function organizationSchema() {
       '@type': 'ContactPoint',
       contactType: 'customer service',
       email: COMPANY.email,
-      telephone: COMPANY.phone,
+      telephone: COMPANY.phoneE164,
       areaServed: 'IN',
       availableLanguage: 'en',
     },
@@ -98,7 +98,7 @@ export function localBusinessSchema() {
     description:
       'The LitMeUp workshop in Udhana, Surat, where every fixture is assembled and inspected. Open to visitors Monday to Saturday.',
     email: COMPANY.email,
-    telephone: COMPANY.phone,
+    telephone: COMPANY.phoneE164,
     priceRange: '₹₹',
     currenciesAccepted: CURRENCY,
     address: {

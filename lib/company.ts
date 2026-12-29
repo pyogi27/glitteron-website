@@ -10,8 +10,10 @@ export const COMPANY = {
   name: 'LitMeUp',
   site: 'www.litmeup.in',
   email: 'info@litmeup.in',
-  phone: '+91 97278 00808',
-  /** E.164-ish, for tel: links. */
+  /** Display only: it has no country code. Links and schema use the two below. */
+  phone: '9727 800 808',
+  /** With country code, for wa.me links and schema. */
+  phoneE164: '+919727800808',
   phoneHref: 'tel:+919727800808',
   city: 'Surat, Gujarat',
   address:

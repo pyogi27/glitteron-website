@@ -31,13 +31,13 @@ interface ConsultOption {
   image: string
 }
 
-// Evaluated at build time, so a malformed COMPANY.phone fails the build rather than shipping dead links.
+// Evaluated at build time, so a malformed COMPANY.phoneE164 fails the build rather than shipping dead links.
 const OPTIONS: ConsultOption[] = [
   {
     title: 'Video call',
     benefit: 'See fixtures lit up on camera and get advice for your room.',
     action: 'Book on WhatsApp',
-    href: waMeUrl(COMPANY.phone, `${greeting} I'd like a free video consultation to see fixtures for my room.`),
+    href: waMeUrl(COMPANY.phoneE164, `${greeting} I'd like a free video consultation to see fixtures for my room.`),
     opensWhatsApp: true,
     image: '/consultation/video-call.jpg',
   },
@@ -53,7 +53,7 @@ const OPTIONS: ConsultOption[] = [
     title: 'WhatsApp chat',
     benefit: 'Send photos of your room and get product picks back.',
     action: 'Send photos',
-    href: waMeUrl(COMPANY.phone, `${greeting} I'd like product picks for my room. I'll send photos here.`),
+    href: waMeUrl(COMPANY.phoneE164, `${greeting} I'd like product picks for my room. I'll send photos here.`),
     opensWhatsApp: true,
     image: '/consultation/whatsapp.jpg',
   },

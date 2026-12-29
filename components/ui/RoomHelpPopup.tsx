@@ -11,7 +11,7 @@ const RESHOW_DAYS = 30
 const TRIGGER_DELAY_MS = 8_000
 
 const ROOM_PHOTO_URL = waMeUrl(
-  COMPANY.phone,
+  COMPANY.phoneE164,
   `Hi ${COMPANY.name}, I'm not sure which light fits my room. I'll send a photo here.`,
 )
 
