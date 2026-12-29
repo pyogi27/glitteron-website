@@ -6,7 +6,7 @@ import { Product } from '@/lib/types'
 import { formatListingPrice } from '@/lib/pricing'
 import Badge from '@/components/ui/Badge'
 import StarRating from '@/components/ui/StarRating'
-import { useCartStore } from '@/lib/stores/cartStore'
+import CardCartControl from './CardCartControl'
 import { useWishlistStore } from '@/lib/stores/wishlistStore'
 import { useFilterStore } from '@/lib/stores/filterStore'
 import { imageHasBackdrop } from '@/lib/cardImage'
@@ -59,7 +59,6 @@ const FALLBACK_IMAGE =
   'https://images.pexels.com/photos/1123262/pexels-photo-1123262.jpeg?auto=compress&cs=tinysrgb&w=800&h=900&fit=crop'
 
 export default function ProductCard({ product, variant = 'grid', priority = false, sizes, lightToggle = false }: ProductCardProps) {
-  const addItem = useCartStore((s) => s.addItem)
   const { toggle, has } = useWishlistStore()
   const [mounted, setMounted] = useState(false)
   const [imgSrc, setImgSrc] = useState(product.images[0] || FALLBACK_IMAGE)
@@ -95,20 +94,6 @@ export default function ProductCard({ product, variant = 'grid', priority = fals
   useEffect(() => {
     if (showLit) setLitMounted(true)
   }, [showLit])
-
-  function handleAddToCart(e: React.MouseEvent) {
-    e.preventDefault()
-    addItem({
-      productId: product.id,
-      name: product.name,
-      price: product.price,
-      image: product.images[0],
-      quantity: 1,
-      size: product.variants.sizes[0] ?? '',
-      finish: product.variants.finishes[0] ?? '',
-      apiProductId: product.apiProductId,
-    })
-  }
 
   function handleWishlist(e: React.MouseEvent) {
     e.preventDefault()
@@ -178,15 +163,7 @@ export default function ProductCard({ product, variant = 'grid', priority = fals
                 )}
               </div>
             </div>
-            <button
-              onClick={handleAddToCart}
-              className="bg-dark text-white border-none w-[34px] h-[34px] rounded-full flex items-center justify-center transition-all duration-300 hover:bg-gold hover:scale-110 flex-shrink-0 cursor-pointer"
-              aria-label={`Add ${product.name} to cart`}
-            >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                <path d="M12 5v14M5 12h14" />
-              </svg>
-            </button>
+            <CardCartControl product={product} ready={mounted} insideLink />
           </div>
         </div>
       </Link>
@@ -255,29 +232,9 @@ export default function ProductCard({ product, variant = 'grid', priority = fals
           </svg>
         </button>
 
-        {/* A variation product has no single price or stock to add: send the shopper
-            to pick one rather than adding a variation they did not choose. */}
-        {product.hasVariations ? (
-          <Link
-            href={href}
-            aria-label={`Choose options for ${product.name}`}
-            className="absolute bottom-3 right-3 z-20 w-9 h-9 rounded-full flex items-center justify-center bg-[#2C2825] text-[#EDE8E0] no-underline cursor-pointer shadow-sm transition-[background,transform] duration-300 hover:bg-gold active:scale-95"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              <path d="M4 6h16M4 12h16M4 18h10" />
-            </svg>
-          </Link>
-        ) : (
-          <button
-            onClick={handleAddToCart}
-            aria-label={`Add ${product.name} to cart`}
-            className="absolute bottom-3 right-3 z-20 border-none w-9 h-9 rounded-full flex items-center justify-center bg-[#2C2825] text-[#EDE8E0] cursor-pointer shadow-sm transition-[background,transform] duration-300 hover:bg-gold active:scale-95"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
-              <path d="M12 5v14M5 12h14" />
-            </svg>
-          </button>
-        )}
+        <div className="absolute bottom-3 right-3 z-20">
+          <CardCartControl product={product} ready={mounted} />
+        </div>
       </div>
 
       <Link href={href} className="block mt-auto px-3.5 pt-2.5 pb-4 sm:px-4 no-underline cursor-pointer border-t border-[#2C2825]/[0.05]">

@@ -9,6 +9,7 @@ import StarRating from '@/components/ui/StarRating'
 import VariantSelector from './VariantSelector'
 import QuantityControl from './QuantityControl'
 import { useCartStore } from '@/lib/stores/cartStore'
+import { announceAdd } from '@/lib/stores/cartNoticeStore'
 import { useWishlistStore } from '@/lib/stores/wishlistStore'
 import {
   resolveVariation,
@@ -31,6 +32,9 @@ const noSubscribe = () => () => {}
 /** Browsers expose the camera only to secure contexts (HTTPS or localhost). */
 const useSecureContext = () =>
   useSyncExternalStore(noSubscribe, () => window.isSecureContext, () => true)
+
+/** How long the button reads "✓ Added" after an add. */
+const ADDED_LABEL_MS = 2000
 
 const PERKS = [
   {
@@ -72,6 +76,12 @@ export default function ProductInfo({ product, onVariationChange }: Props) {
   const [qty, setQty] = useState(1)
   // Shown when an add was cut down because the cart already holds what is in stock.
   const [capNote, setCapNote] = useState<string | null>(null)
+  const [justAdded, setJustAdded] = useState(false)
+  useEffect(() => {
+    if (!justAdded) return
+    const timer = setTimeout(() => setJustAdded(false), ADDED_LABEL_MS)
+    return () => clearTimeout(timer)
+  }, [justAdded])
   const [size, setSize] = useState(
     (hasRowVariations ? rowSizes[0] : product.variants.sizes[0]) ?? '',
   )
@@ -220,13 +230,15 @@ export default function ProductInfo({ product, onVariationChange }: Props) {
   const effectiveOriginal = selectedVariation ? selectedVariation.originalPrice : product.originalPrice
   const effectiveDiscount = selectedVariation ? selectedVariation.discount : product.discount
 
-  const handleAddToCart = () => {
+  // Same picture the gallery is showing (see ProductHero).
+  const cartImage = (hasPicked && selectedVariation?.images?.[0]) || product.images[0]
+
+  const addToCart = () => {
     const added = addItem({
       productId: product.id,
       name: product.name,
       price: effectivePrice,
-      // Same picture the gallery is showing (see ProductHero).
-      image: (hasPicked && selectedVariation?.images?.[0]) || product.images[0],
+      image: cartImage,
       quantity: qty,
       size,
       finish,
@@ -235,12 +247,21 @@ export default function ProductInfo({ product, onVariationChange }: Props) {
       maxQty,
     })
     setCapNote(added < qty ? 'Your cart now has all the stock available.' : null)
+    return added
   }
+
+  const handleAddToCart = () => {
+    const added = addToCart()
+    setJustAdded(added > 0)
+    announceAdd({ name: product.headline || product.name, image: cartImage, added })
+  }
+
+  const addLabel = !inStock ? 'Out of Stock' : justAdded ? '✓ Added' : 'Add to Cart'
 
   // Buy Now used to call handleAddToCart and stay put — same behaviour as Add to Cart
   // under a label that promises checkout.
   const handleBuyNow = () => {
-    handleAddToCart()
+    addToCart()
     router.push('/checkout')
   }
 
@@ -357,7 +378,7 @@ export default function ProductInfo({ product, onVariationChange }: Props) {
           disabled={!inStock}
           className="flex-1 bg-[#2C2825] text-white border-none min-h-11 py-3 rounded-3xl font-sans text-[13px] font-medium tracking-[0.08em] uppercase cursor-pointer transition-colors hover:bg-[#8B5E3C] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#2C2825]"
         >
-          {inStock ? 'Add to Cart' : 'Out of Stock'}
+          {addLabel}
         </button>
         <button
           type="button"
@@ -445,7 +466,7 @@ export default function ProductInfo({ product, onVariationChange }: Props) {
           tabIndex={showStickyBar ? 0 : -1}
           className="flex-1 bg-[#2C2825] text-white min-h-11 rounded-3xl font-sans text-[13px] font-medium tracking-[0.08em] uppercase cursor-pointer transition-colors hover:bg-[#8B5E3C] disabled:opacity-40 disabled:cursor-not-allowed"
         >
-          {inStock ? 'Add to Cart' : 'Out of Stock'}
+          {addLabel}
         </button>
       </div>
 

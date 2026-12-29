@@ -7,6 +7,7 @@ import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import WhatsAppButton from '@/components/layout/WhatsAppButton'
 import TrustFactors from '@/components/layout/TrustFactors'
+import CartNotice from '@/components/cart/CartNotice'
 import BrandBanner from '@/components/layout/BrandBanner'
 import GrainOverlay from '@/components/ui/GrainOverlay'
 import RoomHelpPopup from '@/components/ui/RoomHelpPopup'
@@ -123,6 +124,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <BrandBanner />
           <Footer />
           <WhatsAppButton />
+          <CartNotice />
         </ClerkProvider>
         {IS_TRACKING_ON && (
           <>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useVisualizerStore } from '@/lib/stores/visualizerStore'
 import { useCartStore } from '@/lib/stores/cartStore'
+import { announceAdd } from '@/lib/stores/cartNoticeStore'
 import { getAuthToken, getVisualizerUsage } from '@/lib/auth/api'
 import ConfirmDialog from '@/components/ui/ConfirmDialog'
 import type { VisualizerProduct } from '@/lib/data/visualizer'
@@ -548,7 +549,7 @@ function CTABlock({ product }: { product: VisualizerProduct }) {
   const addItem = useCartStore((s) => s.addItem)
 
   function handleAddToCart() {
-    addItem({
+    const added = addItem({
       productId: String(product.id),
       name: product.name,
       price: product.priceValue,
@@ -557,6 +558,7 @@ function CTABlock({ product }: { product: VisualizerProduct }) {
       finish: 'Default',
       quantity: 1,
     })
+    announceAdd({ name: product.name, image: product.thumb, added })
   }
 
   return (
