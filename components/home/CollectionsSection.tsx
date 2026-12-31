@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -14,6 +15,10 @@ const FALLBACK_IMAGES = [
   'https://images.pexels.com/photos/1643383/pexels-photo-1643383.jpeg?auto=compress&cs=tinysrgb&w=600&h=700&fit=crop',
   'https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg?auto=compress&cs=tinysrgb&w=600&h=700&fit=crop',
 ]
+
+// Tile width per breakpoint. The uploads are ~2MB PNGs, and unresized they filled every
+// connection to the image bucket, so the videos further down waited behind them.
+const TILE_SIZES = '(min-width: 1024px) 180px, (min-width: 768px) 25vw, 50vw'
 
 const STATIC_CATEGORIES = [
   { name: 'Crystal Chandelier' },
@@ -97,22 +102,25 @@ export default function CollectionsSection({ categories = STATIC_CATEGORIES }: P
                     backdrop, so it fills the frame; the arch trims the top corners. The
                     sand gradient only shows while it loads. */}
                 <div className="relative aspect-[3/4] overflow-hidden rounded-t-[999px] rounded-b-2xl border border-warm-gray bg-[radial-gradient(120%_70%_at_50%_35%,#F3EEE6_0%,var(--color-offwhite)_100%)] transition-colors duration-500 [@media(hover:hover)]:group-hover:border-brand-clay">
-                  <img
+                  <Image
+                    fill
+                    sizes={TILE_SIZES}
                     src={image || FALLBACK_IMAGES[i % FALLBACK_IMAGES.length]}
                     // Decorative: the label below already names the link.
                     alt=""
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out [@media(hover:hover)]:group-hover:scale-105"
+                    className="object-cover transition-transform duration-700 ease-out [@media(hover:hover)]:group-hover:scale-105"
                   />
                   {/* Optional hover image, stacked over the main one and faded in: no src
                       swap, no layout shift. Touch devices cannot hover, so there it
                       crossfades on its own loop, staggered per card into a ripple. */}
                   {cat.hoverImage?.trim() && (
-                    <img
+                    <Image
+                      fill
+                      sizes={TILE_SIZES}
                       src={cat.hoverImage.trim()}
                       alt=""
-                      loading="lazy"
                       style={{ animationDelay: `${i * 0.8}s` }}
-                      className="absolute inset-0 h-full w-full object-cover opacity-0 transition-[opacity,scale] duration-[400ms,700ms] [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-hover:scale-105 [@media(hover:none)]:animate-crossfade"
+                      className="object-cover opacity-0 transition-[opacity,scale] duration-[400ms,700ms] [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-hover:scale-105 [@media(hover:none)]:animate-crossfade"
                     />
                   )}
                 </div>
