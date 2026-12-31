@@ -30,6 +30,7 @@ export default function ProductHero({ product }: { product: Product }) {
       <ProductGallery
         key={`${images.join('|')}#${lightOnImage ?? ''}`}
         images={images}
+        videos={product.videos}
         name={product.name}
         lightOnImage={lightOnImage}
       />

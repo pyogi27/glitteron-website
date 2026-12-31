@@ -139,6 +139,8 @@ export interface ApiProductDetail extends ApiProduct {
   keyFeatures?: string | null;
   additionalImages?: string[];
   mainImage?: string;
+  /** JSON column: an array of S3 URLs, or its serialised string. */
+  productVideos?: unknown;
   // Denormalised variant summaries the backend also returns. These are convenient for
   // rendering selectors but carry NO ids and NO per-variation prices — use `variations`
   // above for anything that touches money.

@@ -3,12 +3,15 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import type { VideoItem } from '@/lib/api/videos'
-import { useMediaQuery } from '@/hooks/useMediaQuery'
+import VideoSpinner from '@/components/ui/VideoSpinner'
+import { useMediaQuery, useSaveData } from '@/hooks/useMediaQuery'
 import { playMuted, safePlay } from './videoPlayback'
 
 interface Props {
   items: VideoItem[]
   startIndex: number
+  /** The card's video, whose frame and position the player picks up. */
+  from?: HTMLVideoElement | null
   /** Runs on the dialog's close event: Esc, the close button, Android back. */
   onClose: () => void
 }
@@ -20,23 +23,26 @@ const STEP_KEYS: Record<string, number> = { ArrowDown: 1, PageDown: 1, ArrowUp: 
 
 // ponytail: native <dialog> — showModal() gives focus containment, Esc,
 // background inertness and top-layer stacking for free; no portal or trap.
-export default function VideoPlayerModal({ items, startIndex, onClose }: Props) {
+export default function VideoPlayerModal({ items, startIndex, from, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const slides = useRef<(HTMLDivElement | null)[]>([])
   const videos = useRef<(HTMLVideoElement | null)[]>([])
   const toggles = useRef<(HTMLButtonElement | null)[]>([])
   const bar = useRef<HTMLDivElement>(null)
+  const handoff = useRef<HTMLCanvasElement>(null)
 
   const [active, setActive] = useState(startIndex)
   const activeRef = useRef(startIndex)
-  const [activePlaying, setActivePlaying] = useState(false)
+  const [activePlaying, setActivePlaying] = useState(() => Boolean(from && !from.paused))
+  const [buffering, setBuffering] = useState(false)
   const [soundOn, setSoundOn] = useState(false)
   const soundRef = useRef(false)
   const [revealed, setRevealed] = useState<ReadonlySet<number>>(() => new Set())
   const [broken, setBroken] = useState<ReadonlySet<number>>(() => new Set())
   const brokenRef = useRef<ReadonlySet<number>>(broken)
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const saveData = useSaveData()
 
   const setSound = useCallback((on: boolean) => {
     soundRef.current = on
@@ -82,11 +88,20 @@ export default function VideoPlayerModal({ items, startIndex, onClose }: Props) 
     const previous = root.style.overflow
     root.style.overflow = 'hidden'
     s.scrollTop = startIndex * s.clientHeight
+    // Carry on from the card: hold its frame here until this video paints its own.
+    const first = videos.current[startIndex]
+    const canvas = handoff.current
+    if (from && first && canvas && from.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && from.currentTime > 0) {
+      canvas.width = from.videoWidth
+      canvas.height = from.videoHeight
+      canvas.getContext('2d')?.drawImage(from, 0, 0)
+      first.currentTime = from.currentTime
+    }
     // showModal() focused the first control in DOM order; put focus on the
     // video that was picked instead.
     toggles.current[startIndex]?.focus({ preventScroll: true })
     return () => { root.style.overflow = previous }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- startIndex is the opening slide only
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- startIndex and from describe the opening slide only
   }, [])
 
   useEffect(() => {
@@ -135,13 +150,13 @@ export default function VideoPlayerModal({ items, startIndex, onClose }: Props) 
     if (stranded) toggles.current[active]?.focus({ preventScroll: true })
 
     const video = videos.current[active]
-    setActivePlaying(Boolean(video && !video.paused))
-    if (!video || brokenRef.current.has(active)) return
-    if (!video.canPlayType(items[active].type)) {
-      markBroken(active)
-      return
+    setBuffering(false)
+    if (video && !brokenRef.current.has(active)) {
+      if (video.canPlayType(items[active].type)) void playActive(video)
+      else markBroken(active)
     }
-    void playActive(video)
+    // After play(), which clears `paused` at once: the play icon never flashes.
+    setActivePlaying(Boolean(video && !video.paused))
   }, [active, items, markBroken, playActive])
 
   function togglePlay() {
@@ -210,6 +225,9 @@ export default function VideoPlayerModal({ items, startIndex, onClose }: Props) 
                     className="object-contain p-10"
                   />
                 )}
+                {i === startIndex && (
+                  <canvas ref={handoff} width={0} height={0} aria-hidden="true" className="absolute inset-0 w-full h-full object-contain" />
+                )}
                 <video
                   ref={el => { videos.current[i] = el }}
                   data-player-video
@@ -217,12 +235,22 @@ export default function VideoPlayerModal({ items, startIndex, onClose }: Props) 
                   muted
                   loop
                   playsInline
-                  preload="none"
+                  // The neighbours, once the current one is running, so a swipe lands on a
+                  // video that is ready without slowing the one being watched.
+                  preload={!saveData && Math.abs(i - active) === 1 && revealed.has(active) ? 'auto' : 'none'}
                   disablePictureInPicture
                   disableRemotePlayback
                   aria-hidden="true"
-                  onPlaying={() => setRevealed(prev => (prev.has(i) ? prev : new Set(prev).add(i)))}
-                  onPlay={() => { if (i === activeRef.current) setActivePlaying(true) }}
+                  onPlaying={() => {
+                    setRevealed(prev => (prev.has(i) ? prev : new Set(prev).add(i)))
+                    if (i === activeRef.current) setBuffering(false)
+                  }}
+                  onWaiting={() => { if (i === activeRef.current) setBuffering(true) }}
+                  onPlay={() => {
+                    if (i !== activeRef.current) return
+                    setActivePlaying(true)
+                    setBuffering(true) // until onPlaying
+                  }}
                   onPause={() => { if (i === activeRef.current) setActivePlaying(false) }}
                   onTimeUpdate={e => { if (i === activeRef.current) onTimeUpdate(e.currentTarget) }}
                   onError={() => markBroken(i)}
@@ -250,6 +278,7 @@ export default function VideoPlayerModal({ items, startIndex, onClose }: Props) 
                     </span>
                   )}
                 </button>
+                <VideoSpinner show={isActive && activePlaying && buffering && !broken.has(i)} />
                 <div className="absolute inset-x-0 bottom-0 p-4 pb-[max(16px,env(safe-area-inset-bottom))] bg-gradient-to-t from-black/85 via-black/50 to-transparent pt-16">
                   <div className="flex items-center gap-3 rounded-[16px] bg-[#EDE8E0] text-[#2C2825] p-2.5 pr-3 shadow-lg">
                     <div className="relative w-14 h-14 flex-none rounded-[10px] overflow-hidden bg-[#E2DAD0]">

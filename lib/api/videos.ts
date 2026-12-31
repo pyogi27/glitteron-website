@@ -19,6 +19,12 @@ export interface ApiVideoProduct {
   updatedAt?: string;
 }
 
+export interface ProductVideo {
+  src: string;
+  /** From the file extension; uploads are mp4 or webm only. */
+  type: "video/mp4" | "video/webm";
+}
+
 /** One Watch & Shop card: a product and the one video it is shown with. */
 export interface VideoItem {
   productId: number;
@@ -28,8 +34,7 @@ export interface VideoItem {
   /** Product image shown until the video has a frame. "" when there is none. */
   poster: string;
   src: string;
-  /** From the file extension; uploads are mp4 or webm only. */
-  type: "video/mp4" | "video/webm";
+  type: ProductVideo["type"];
   /** ISO 8601. Absent when the API sent no date — never invented. */
   uploadDate?: string;
 }
@@ -56,6 +61,15 @@ function videoList(value: unknown): unknown[] {
   }
 }
 
+/** The `productVideos` column -> its https videos, in order, without repeats. */
+export function toProductVideos(value: unknown): ProductVideo[] {
+  const srcs = new Set(videoList(value).map(httpsUrl).filter(Boolean));
+  return [...srcs].map((src) => ({
+    src,
+    type: /\.webm$/i.test(new URL(src).pathname) ? "video/webm" : "video/mp4",
+  }));
+}
+
 function isoDate(value: unknown): string | undefined {
   if (typeof value !== "string") return undefined;
   const ms = Date.parse(value);
@@ -79,9 +93,9 @@ export function toVideoItems(rows: readonly unknown[] | null | undefined): Video
     // lives at /collections/lamp-, and trimming first would miss it.
     const slug = slugify(rawName);
     const price = Number(p.price);
-    const src = videoList(p.productVideos).map(httpsUrl).find(Boolean);
+    const video = toProductVideos(p.productVideos)[0];
     if (!Number.isInteger(productId) || productId <= 0 || seen.has(productId)) continue;
-    if (!name || !slug || !src || !(price > 0)) continue;
+    if (!name || !slug || !video || !(price > 0)) continue;
     seen.add(productId);
 
     const uploadDate = isoDate(p.updatedAt);
@@ -91,8 +105,7 @@ export function toVideoItems(rows: readonly unknown[] | null | undefined): Video
       name,
       price,
       poster: httpsUrl(p.mainImage) || httpsUrl(p.thumbnailImage),
-      src,
-      type: /\.webm$/i.test(new URL(src).pathname) ? "video/webm" : "video/mp4",
+      ...video,
       ...(uploadDate ? { uploadDate } : {}),
     });
   }

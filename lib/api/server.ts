@@ -2,7 +2,7 @@ import type { Product, ProductVariation } from "@/lib/types";
 import { availableStock, DEFAULT_MAX_QTY, mapVariations } from "@/lib/variations";
 import { sanitizeKeyFeatures } from "@/lib/keyFeatures";
 import { slugify } from "./slug";
-import { toVideoItems, type VideoItem } from "./videos";
+import { toProductVideos, toVideoItems, type VideoItem } from "./videos";
 import {
   normalizeDimension,
   productBodyCopy,
@@ -624,6 +624,7 @@ export async function fetchProductById(id: number): Promise<Product | null> {
     return {
       ...product,
       images: mergedImages,
+      videos: toProductVideos(productData.productVideos),
       specs: Object.keys(authoredSpecs).length > 0 ? authoredSpecs : product.specs,
       variants: mappedVariants,
       variations: withVariationDiscounts(mapVariations(productData.variations), productData.variations),

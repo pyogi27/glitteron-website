@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { preconnect } from 'react-dom'
 import type { VideoItem } from '@/lib/api/videos'
 import { useMediaQuery, useSaveData } from '@/hooks/useMediaQuery'
 import { playMuted, type PlayResult } from './videoPlayback'
@@ -14,9 +15,12 @@ const PLAY_RATIO = 0.6
 /** Most cards playing at once: each holds one of S3's ~6 HTTP/1.1 connections. */
 const MAX_PLAYING = { mobile: 1, desktop: 3 }
 /** Card width + the track's gap-6, so one arrow press moves one card. */
+/** Start buffering when the section is this close to the viewport. */
+const PRELOAD_MARGIN = '600px 0px'
 const STEP = { mobile: 220 + 24, desktop: 260 + 24 }
 
 export default function VideoCarousel({ items }: Props) {
+  const section = useRef<HTMLElement>(null)
   const track = useRef<HTMLDivElement>(null)
   const cards = useRef<(HTMLButtonElement | null)[]>([])
   const videos = useRef<(HTMLVideoElement | null)[]>([])
@@ -24,6 +28,10 @@ export default function VideoCarousel({ items }: Props) {
   const opener = useRef<HTMLButtonElement | null>(null)
 
   const [playing, setPlaying] = useState<ReadonlySet<number>>(() => new Set())
+  // Cards that have shown a frame. They keep it while paused, so scrolling away and
+  // back resumes the picture instead of flashing the product still.
+  const [revealed, setRevealed] = useState<ReadonlySet<number>>(() => new Set())
+  const [near, setNear] = useState(false)
   // Cards the scheduler leaves alone: autoplay refused (iOS Low Power Mode) or
   // a codec this browser cannot play (webm before iOS 17.4, HEVC on Chrome).
   const [skipped, setSkipped] = useState<ReadonlySet<number>>(() => new Set())
@@ -37,6 +45,9 @@ export default function VideoCarousel({ items }: Props) {
   // WCAG 2.2.2: autoplay may start by itself, but the toggle always stops it,
   // and reduced-motion / Save-Data viewers start paused until they opt in.
   const railPaused = pausedChoice ?? (reducedMotion || saveData)
+  const limit = desktop ? MAX_PLAYING.desktop : MAX_PLAYING.mobile
+
+  if (items[0]) preconnect(new URL(items[0].src).origin)
 
   const skip = useCallback((i: number) => {
     setSkipped(prev => (prev.has(i) ? prev : new Set(prev).add(i)))
@@ -81,11 +92,11 @@ export default function VideoCarousel({ items }: Props) {
   useEffect(() => {
     live.current = {
       enabled: !railPaused && openIndex === null,
-      limit: desktop ? MAX_PLAYING.desktop : MAX_PLAYING.mobile,
+      limit,
       skipped,
     }
     schedule()
-  }, [railPaused, openIndex, desktop, skipped, schedule])
+  }, [railPaused, openIndex, limit, skipped, schedule])
 
   useEffect(() => {
     videos.current.forEach((video, i) => {
@@ -109,6 +120,21 @@ export default function VideoCarousel({ items }: Props) {
     }
   }, [items, schedule, skip])
 
+  useEffect(() => {
+    if (!section.current) return
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      setNear(true)
+      io.disconnect()
+    }, { rootMargin: PRELOAD_MARGIN })
+    io.observe(section.current)
+    return () => io.disconnect()
+  }, [])
+
+  // The cards about to play: the first screenful plus one, then whatever follows a
+  // playing card, so the next one along is ready before it scrolls in.
+  const shouldPreload = (i: number) => near && !railPaused && (i <= limit || playing.has(i - 1))
+
   const scrollBy = (dir: number) =>
     track.current?.scrollBy({ left: dir * (desktop ? STEP.desktop : STEP.mobile), behavior: 'smooth' })
 
@@ -125,7 +151,7 @@ export default function VideoCarousel({ items }: Props) {
   }
 
   return (
-    <section aria-labelledby="watch-shop-heading" data-watch-shop className="py-[100px] px-4 md:px-12">
+    <section ref={section} aria-labelledby="watch-shop-heading" data-watch-shop className="py-[100px] px-4 md:px-12">
       <div className="flex items-end justify-between gap-6 mb-12">
         <div>
           <div className="flex items-center gap-3 text-[11px] font-medium tracking-[0.2em] uppercase text-[#C4714A] mb-4">
@@ -184,14 +210,17 @@ export default function VideoCarousel({ items }: Props) {
                     muted
                     loop
                     playsInline
-                    preload="none"
+                    preload={shouldPreload(i) ? 'auto' : 'none'}
                     disablePictureInPicture
                     disableRemotePlayback
                     aria-hidden="true"
-                    onPlaying={() => setCardPlaying(i, true)}
+                    onPlaying={() => {
+                      setCardPlaying(i, true)
+                      setRevealed(prev => (prev.has(i) ? prev : new Set(prev).add(i)))
+                    }}
                     onPause={() => setCardPlaying(i, false)}
                     onError={() => skip(i)}
-                    className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${playing.has(i) ? 'opacity-100' : 'opacity-0'}`}
+                    className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${revealed.has(i) ? 'opacity-100' : 'opacity-0'}`}
                   />
                   <span
                     aria-hidden="true"
@@ -222,7 +251,7 @@ export default function VideoCarousel({ items }: Props) {
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 18l6-6-6-6"/></svg>
         </button>
       </div>
-      {openIndex !== null && <VideoPlayerModal items={items} startIndex={openIndex} onClose={closePlayer} />}
+      {openIndex !== null && <VideoPlayerModal items={items} startIndex={openIndex} from={videos.current[openIndex]} onClose={closePlayer} />}
     </section>
   )
 }

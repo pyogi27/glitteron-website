@@ -25,6 +25,8 @@ export interface Product {
   sku: string
   stock: number
   images: string[]
+  /** Detail page only: shown after the photos in the gallery. */
+  videos?: { src: string; type: string }[]
   description: string
   /**
    * Sanitized key-features HTML (lib/keyFeatures.ts), safe for innerHTML. Undefined
